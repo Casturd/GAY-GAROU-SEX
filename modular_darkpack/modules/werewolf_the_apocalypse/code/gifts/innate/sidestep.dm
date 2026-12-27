@@ -1,9 +1,4 @@
-/datum/storyteller_roll/gift/sidestep
-	bumper_text = "Sidestep"
-	difficulty = 6
-	roll_output_type = ROLL_FLAG_ROLLER
-
-/datum/action/cooldown/power/gift/sidestep
+/datum/action/cooldown/power/gift/sidestep //Definitions for the Ability
 	name = "Sidestep"
 	desc = "The Fera steps through a reflective surface into the Umbra."
 	button_icon_state = "call_of_the_wyld"
@@ -22,7 +17,7 @@
 		/turf/open/water
 	))
 
-/datum/action/cooldown/power/gift/sidestep/IsAvailable(feedback)
+/datum/action/cooldown/power/gift/sidestep/IsAvailable(feedback) //Checks if the Ability can be used
 	. = ..()
 	if(!.)
 		return FALSE
@@ -38,11 +33,8 @@
 	. = ..()
 	return enter_umbra(owner)
 
-/datum/action/cooldown/power/gift/sidestep/proc/is_in_umbra(mob/living/user)
-	var/turf/user_turf = get_turf(user)
-	return user_turf && SSmapping.level_trait(user_turf.z, ZTRAIT_BASETURF) == /turf/open/umbra
 
-/datum/action/cooldown/power/gift/sidestep/proc/enter_umbra(mob/living/user)
+/datum/action/cooldown/power/gift/sidestep/proc/enter_umbra(mob/living/user) //Checks if COnditions are met to enter the umbra and then moves the player to the Umbra if they are. also handles the roll for the ability.
 	var/atom/nearby_reflection = is_reflection_nearby(user)
 	if(!nearby_reflection)
 		to_chat(user, span_warning("There are no reflective surfaces nearby to enter the Umbra!"))
@@ -58,35 +50,32 @@
 		to_chat(user, span_warning("The matching Umbra portal is blocked!"))
 		return FALSE
 
-	var/datum/splat/werewolf/casting_splat = get_werewolf_splat(user)
-	if(!casting_splat)
-		return FALSE
 
-	var/roll_result = SSroll.storyteller_roll_datum(user, user, /datum/storyteller_roll/gift/sidestep, bonus = casting_splat.gnosis + 1, difficulty = 6)
+	var/roll_result = SSroll.storyteller_roll_datum(user, user, /datum/storyteller_roll/gift/sidestep, bonus = casting_splat.gnosis + 1, difficulty = 6) //the roll is handled here
 	if(roll_result != ROLL_SUCCESS)
 		to_chat(user, span_warning("You fail to step through [nearby_reflection]."))
 		return FALSE
 
 	user.Beam(nearby_reflection, icon_state = "light_beam", time = phase_out_time)
-	nearby_reflection.visible_message(span_warning("[nearby_reflection] begins to shimmer and shake slightly!"))
+	nearby_reflection.visible_message(span_warning("[nearby_reflection] begins to shimmer and shake slightly!"))//Wooo VFX
 
 	if(!do_after(user, phase_out_time, nearby_reflection))
 		return FALSE
 
-	SEND_SIGNAL(user, COMSIG_MASQUERADE_VIOLATION)
+	SEND_SIGNAL(user, COMSIG_MASQUERADE_VIOLATION)//Checks for The Masquerade violation
 
 	playsound(user, 'sound/effects/magic/ethereal_enter.ogg', 50, TRUE, -1)
 	user.visible_message(
 		span_boldwarning("[user] phases out of reality, vanishing before your very eyes!"),
-		span_notice("You step through [nearby_reflection] and enter the Umbra."),
+		span_notice("You step through [nearby_reflection] and enter the Umbra."),//Wooo SFX and CHAT FEEDBACK
 	)
 
-	user.forceMove(destination_turf)
+	user.forceMove(destination_turf)//THE TELEPORT
 
-	playsound(destination_turf, 'modular_darkpack/modules/deprecated/sounds/portal_enter.ogg', 75, FALSE)
+	playsound(destination_turf, 'modular_darkpack/modules/deprecated/sounds/portal_enter.ogg', 75, FALSE) //FVX
 	return TRUE
 
-/datum/action/cooldown/power/gift/sidestep/proc/find_nearest_umbral_exit(mob/living/user)
+/datum/action/cooldown/power/gift/sidestep/proc/find_nearest_umbral_exit(mob/living/user) //This determines the nearest umbral exit to the user
 	var/turf/user_turf = get_turf(user)
 	if(!user_turf)
 		return null
@@ -109,7 +98,7 @@
 
 	return nearest
 
-/datum/action/cooldown/power/gift/sidestep/proc/get_umbra_destination(mob/living/user, obj/transfer_point_vamp/umbral/exit/nearby_exit)
+/datum/action/cooldown/power/gift/sidestep/proc/get_umbra_destination(mob/living/user, obj/transfer_point_vamp/umbral/exit/nearby_exit)//this bit checks for Open Turfs near the Exist in the umbra added due to some issues with a few exits
 	var/turf/exit_turf = get_turf(nearby_exit.exit)
 	if(!exit_turf)
 		return null
@@ -131,7 +120,7 @@
 /**
  * Goes through nearby atoms and determines if one is reflective.
  */
-/datum/action/cooldown/power/gift/sidestep/proc/is_reflection_nearby(atom/caster)
+/datum/action/cooldown/power/gift/sidestep/proc/is_reflection_nearby(atom/caster) //This checks for reflectife services in view of the user
 	for(var/atom/thing as anything in view(2, caster))
 		if(isitem(thing))
 			var/obj/item/item_thing = thing
